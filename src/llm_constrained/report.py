@@ -302,11 +302,22 @@ def render_svg(
     out_path.write_text("\n".join(parts), encoding="utf-8")
 
 
+def _load_colab_records(results_dir: Path) -> list[InferenceRecord]:
+    colab_dir = results_dir / "colab"
+    if not colab_dir.is_dir():
+        return []
+    records: list[InferenceRecord] = []
+    for path in sorted(colab_dir.glob("*.jsonl")):
+        records.extend(read_jsonl(path))
+    return records
+
+
 def render_results_markdown(
     mask_records: list[InferenceRecord],
     bitmask_records: list[InferenceRecord],
     jump_records: list[InferenceRecord],
     validity_records: list[InferenceRecord],
+    colab_records: list[InferenceRecord] | None = None,
 ) -> str:
     """Build Markdown tables strictly from loaded JSONL records."""
     lines: list[str] = ["# Measured results", ""]
@@ -386,7 +397,31 @@ def render_results_markdown(
             )
         lines.append("")
 
-    if not any((mask_records, bitmask_records, jump_records, validity_records)):
+    if colab_records:
+        hw_gpu = colab_records[0].hardware.chip_or_gpu
+        lines.append("## Measured on Colab GPU (real open-weight model)")
+        lines.append("")
+        lines.append(
+            f"Source: `results/colab/*.jsonl`, measured on `{hw_gpu}` (`is_simulated=false`)."
+        )
+        lines.append("")
+        lines.append("| Model | Engine | Schema | Valid rate | TPOT p50 (ms) | LLM passes |")
+        lines.append("| --- | --- | --- | ---: | ---: | ---: |")
+        for r in colab_records:
+            q = r.quality
+            lat = r.latency
+            ex = r.config.extra
+            valid_pct = f"{(q.json_valid_rate or 0.0) * 100:.1f}%" if q else "n/a"
+            tpot_str = f"{lat.tpot_ms_p50:.2f}" if lat and lat.tpot_ms_p50 is not None else "n/a"
+            passes_str = str(ex.get("llm_passes", "n/a"))
+            schema_str = str(ex.get("schema", r.config.calibration_source or "n/a"))
+            lines.append(
+                f"| `{r.model.name}` | `{r.config.method}` | `{schema_str}` "
+                f"| {valid_pct} | {tpot_str} | {passes_str} |"
+            )
+        lines.append("")
+
+    if not any((mask_records, bitmask_records, jump_records, validity_records, colab_records)):
         lines.append("No result JSONL files found yet. Run `make results` first.")
         lines.append("")
 
@@ -399,9 +434,12 @@ def build_report(results_dir: Path, docs_dir: Path) -> str:
     bitmask_records = _load_if_exists(results_dir / "bitmask_apply.jsonl")
     jump_records = _load_if_exists(results_dir / "jump_forward.jsonl")
     validity_records = _load_if_exists(results_dir / "validity.jsonl")
+    colab_records = _load_colab_records(results_dir)
 
     render_svg(docs_dir / "mask_latency.svg", mask_records, bitmask_records, jump_records)
-    md = render_results_markdown(mask_records, bitmask_records, jump_records, validity_records)
+    md = render_results_markdown(
+        mask_records, bitmask_records, jump_records, validity_records, colab_records
+    )
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "RESULTS.md").write_text(md, encoding="utf-8")
     return md
