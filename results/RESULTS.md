@@ -71,3 +71,28 @@ Pattern `sparse_json_0.5pct` (about 0.5% of tokens allowed, similar to a JSON st
 | `tool_dispatch_enum` | `uniform_noise` | `unconstrained` | 0.0% | 20 |
 | `tool_dispatch_enum` | `uniform_noise` | `xgrammar_split_jump` | 100.0% | 20 |
 | `tool_dispatch_enum` | `illegal_plus100` | `xgrammar_split_jump` | 100.0% | 20 |
+
+## Measured on Colab GPU (real open-weight model)
+
+Source: `results/colab/*.jsonl`, measured on `Tesla T4` (`is_simulated=false`).
+
+| Model | Engine | Schema | Valid rate | TPOT p50 (ms) | LLM passes |
+| --- | --- | --- | ---: | ---: | ---: |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `unconstrained` | `refund_tool_call` | 0.0% | 53.17 | 160 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `naive_scan` | `refund_tool_call` | 100.0% | 299.70 | 49 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `xgrammar_split_jump` | `refund_tool_call` | 100.0% | 311.02 | 17 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `unconstrained` | `sql_query_tool` | 0.0% | 43.91 | 160 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `naive_scan` | `sql_query_tool` | 100.0% | 260.14 | 45 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `xgrammar_split_jump` | `sql_query_tool` | 100.0% | 246.61 | 15 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `unconstrained` | `ticket_router` | 0.0% | 45.71 | 160 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `naive_scan` | `ticket_router` | 100.0% | 353.37 | 49 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `xgrammar_split_jump` | `ticket_router` | 100.0% | 443.15 | 14 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `unconstrained` | `user_profile_nested` | 0.0% | 42.04 | 160 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `naive_scan` | `user_profile_nested` | 100.0% | 550.61 | 73 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `xgrammar_split_jump` | `user_profile_nested` | 100.0% | 582.37 | 25 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `unconstrained` | `order_items_array` | 0.0% | 45.11 | 160 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `naive_scan` | `order_items_array` | 100.0% | 421.70 | 82 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `xgrammar_split_jump` | `order_items_array` | 100.0% | 432.31 | 38 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `unconstrained` | `tool_dispatch_enum` | 0.0% | 39.11 | 160 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `naive_scan` | `tool_dispatch_enum` | 100.0% | 379.18 | 52 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `xgrammar_split_jump` | `tool_dispatch_enum` | 100.0% | 386.12 | 19 |
